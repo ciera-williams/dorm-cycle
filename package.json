@@ -1,0 +1,13 @@
+{
+  "name": "dorm-cycle-prototype",
+  "version": "1.0.0",
+  "description": "Interactive phone prototype of Dorm Cycle, a campus move-out marketplace (CS 514 class project).",
+  "private": false,
+  "scripts": {
+    "start": "serve . --listen 5173",
+    "dev": "serve . --listen 5173"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}
