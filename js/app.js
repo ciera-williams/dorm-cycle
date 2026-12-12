@@ -1,7 +1,7 @@
 // Dorm Cycle prototype: app logic, screens and app-scoped styles.
 {
 // Dorm Cycle: interactive prototype with real text inputs (390 x 697).
-// Four tasks: 1 Post a listing  2 Search, save and follow tags  3 Make an offer  4 Arrange pickup and rate the seller
+// Five tasks: 1 Post a listing  2 Search, save and follow tags  3 Make an offer  4 Arrange pickup and rate the seller  5 Set preferences and check alerts
 // Colors: green = brand and main actions, orange = deals, offers and pickups. No in-app payment.
 
 const CSS = `
@@ -42,9 +42,13 @@ const CSS = `
 .dc .card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);cursor:pointer;display:flex;flex-direction:column}
 .dc .thumb{aspect-ratio:1/0.8;position:relative;background:var(--bg2)}
 .dc .ofr{position:absolute;top:7px;left:7px;background:var(--rust);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px}
-.dc .heart{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:99px;background:rgba(255,255,255,.95);display:grid;place-items:center;border:0;cursor:pointer}
+.dc .heart{position:absolute;top:6px;right:6px;width:38px;height:38px;box-shadow:0 1px 4px rgba(0,0,0,.18);border-radius:99px;background:rgba(255,255,255,.95);display:grid;place-items:center;border:0;cursor:pointer}
 .dc .heart.on{color:var(--rust)}
-.dc .heart svg{width:16px;height:16px}
+.dc .heart svg{width:21px;height:21px}
+.dc .savepill{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700;color:var(--g);background:var(--bg);border:1.5px solid var(--g);border-radius:99px;padding:9px 14px;min-height:44px;cursor:pointer}
+.dc .savepill.on{background:var(--rust2);border-color:var(--rust);color:var(--rustt)}
+.dc .savepill svg{width:18px;height:18px}
+.dc .unit{flex:none;width:auto}
 .dc .card .b{padding:8px 9px 10px;display:flex;flex-direction:column;gap:2px}
 .dc .price{font-weight:800;font-size:15px}
 .dc .price.free{color:var(--g2)}
@@ -57,7 +61,7 @@ const CSS = `
 .dc .btn.orange{background:var(--rust)}
 .dc .btn.ghost{background:var(--bg2);color:var(--ink)}
 .dc .btn:disabled{opacity:.45;cursor:not-allowed}
-.dc .row{display:flex;gap:8px}.dc .row>.btn{flex:1}
+.dc .row{display:flex;gap:8px}.dc .row>.btn{flex:1}.dc .row>.inp{flex:1;min-width:0}.dc .row>.inp.unit{flex:none;width:68px}
 .dc .foot{position:sticky;bottom:0;background:var(--bg);padding:10px 14px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;z-index:3}
 .dc .field{display:flex;flex-direction:column;gap:5px}
 .dc .flabel{font-size:12.5px;font-weight:700}
@@ -316,7 +320,7 @@ function mount(root){
  V.detail = ({id}) => { const l=findL(id); if(!l) return top("Item")+'<div class="pad">This item is no longer available.</div>'; const mine=l.seller==="me", s=SEL[l.seller], sv=S.saved.has(l.id);
   const ph=arts(l.art), gal=ph.length>1?`<div class="gal" id="gal">${ph.map((k,i)=>`<div><img class="pic" src="${PH[k]}" alt="${esc(l.title)}, photo ${i+1}"></div>`).join("")}</div><button class="gbtn" style="left:10px" data-act="galprev" aria-label="Previous photo">${I.back}</button><button class="gbtn" style="right:10px;transform:translateY(-50%) scaleX(-1)" data-act="galnext" aria-label="Next photo">${I.back}</button><span class="gcount" id="gcount">1/${ph.length}</span>`:pic(l.art,l.title);
   return `${top("Item")}<div class="dimg">${gal}<button class="heart${sv?" on":""}" style="width:36px;height:36px;top:10px;right:10px" data-save="${l.id}" aria-label="${sv?"Unsave":"Save"} item">${sv?I.heartF:I.heart}</button></div>
-  <div class="pad"><div><div class="price${l.price===0?" free":""}" style="font-size:22px">${l.price===0?"Free":"$"+l.price}${l.was?` <span style="font-size:14px;color:var(--mut);text-decoration:line-through;font-weight:600">$${l.was}</span>`:""}</div><div style="font-size:17px;font-weight:700">${esc(l.title)}</div><div class="meta" style="margin-top:3px">Posted ${esc(l.posted)}${l.counter&&l.price>0?' · <span style="color:var(--rustt);font-weight:700">Open to offers</span>':""}</div></div>
+  <div class="pad"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><div class="price${l.price===0?" free":""}" style="font-size:22px">${l.price===0?"Free":"$"+l.price}${l.was?` <span style="font-size:14px;color:var(--mut);text-decoration:line-through;font-weight:600">$${l.was}</span>`:""}</div><div style="font-size:17px;font-weight:700">${esc(l.title)}</div><div class="meta" style="margin-top:3px">Posted ${esc(l.posted)}${l.counter&&l.price>0?' · <span style="color:var(--rustt);font-weight:700">Open to offers</span>':""}</div></div>${mine?"":`<button class="savepill${sv?" on":""}" data-save="${l.id}" aria-pressed="${sv}">${sv?I.heartF+"Saved":I.heart+"Save"}</button>`}</div>
   <div class="chips wrap">${l.tags.map(t=>`<button class="chip tag${S.followed.has(t)?" on":""}" data-follow="${esc(t)}" aria-pressed="${S.followed.has(t)}">${S.followed.has(t)?"Following":"Follow"} #${esc(t)}</button>`).join("")}</div>
   <dl class="kv"><dt>Condition</dt><dd>${esc(l.cond)}</dd><dt>Size</dt><dd>${esc(l.dims||"Not listed")}</dd><dt>Pickup</dt><dd>${esc(l.where)}</dd></dl>
   <p class="note" style="font-size:13px;color:var(--ink)">${esc(l.desc||"")}</p>${mine?"":sellerBox(s)}${l.price>0&&!mine?`<p class="note">${PAYNOTE}</p>`:""}</div>
@@ -364,7 +368,7 @@ function mount(root){
   <button class="lrow" data-act="alerts" style="padding:6px 0"><span class="pico">${I.bell}</span><div class="g"><b>Alerts</b><span class="meta">New listings, offers and price drops</span></div>${unread()?`<span class="badge o">${unread()} new</span>`:""}</button>
   <button class="lrow" data-act="prefs" style="padding:6px 0"><span class="pico">${I.sliders}</span><div class="g"><b>Preferences</b><span class="meta">${esc(prefSummary())}</span></div></button>
   <button class="lrow" data-act="mylist" style="padding:6px 0"><div class="g"><b>My listings</b><span class="meta">${S.mine.length} posted</span></div></button>
-  <div class="sec"><h3>Saved (${sv.length})</h3></div>${sv.length?`<div class="grid">${sv.map(card).join("")}</div>`:`<div class="empty"><b>Nothing saved yet</b><span>Tap the heart on a listing to save it.</span></div>`}
+  <div class="sec"><h3>Saved (${sv.length})</h3></div>${sv.length?`<div class="grid">${sv.map(card).join("")}</div>`:`<div class="empty"><b>Nothing saved yet</b><span>Tap Save or the heart on a listing to save it.</span></div>`}
   <div class="sec"><h3>Tags you follow</h3></div>${S.followed.size?`<div class="chips wrap">${[...S.followed].map(t=>`<button class="chip tag on" data-follow="${esc(t)}">#${esc(t)} · Unfollow</button>`).join("")}</div>`:'<p class="note">You are not following any tags.</p>'}</div>`; };
  /* alerts and preferences (Task 5) */
  function alertList(){ const n=S.prefs.notif, out=[];
@@ -393,18 +397,18 @@ function mount(root){
   ${tg("messages",d.notif.messages,"New messages")}
   </div><div class="foot"><button class="btn" data-act="saveprefs">Save preferences</button></div>`; };
  /* selling (Task 1) */
- const D = () => S.draft || (S.draft = {photos:0,title:"",cat:"",cond:"",dims:"",desc:"",tags:[],type:"fixed",price:"",counter:S.prefs.offers,spot:S.prefs.spot||"",err:{}});
+ const D = () => S.draft || (S.draft = {photos:0,title:"",cat:"",cond:"",dims:"",w:"",dp:"",h:"",unit:"in",catOther:"",offspot:"",desc:"",tags:[],type:"fixed",price:"",counter:S.prefs.offers,spot:S.prefs.spot||"",err:{}});
  V.sell1 = () => { const d=D(); return `${top("Sell an item",{back:false})}<div class="pad"><div class="cam"><div class="bgpic">${pic("mylamp")}</div><div class="fr">${pic("mylamp","Your table lamp in the camera frame")}</div><span class="cap">Center the item in the frame</span></div>
   <button class="shutter" data-act="snap" aria-label="Take photo"></button>
   <div class="photos">${Array.from({length:d.photos},()=>`<div class="ph">${pic("mylamp")}</div>`).join("")}${d.photos<3?`<button class="ph add" data-act="snap">${I.plus.replace("<svg",'<svg width="18" height="18"')}Add photo</button>`:""}</div>
   ${errH(d.err.photo)}<p class="note">${d.photos}/3 photos.</p></div><div class="foot"><button class="btn" data-act="s1next">Next</button></div>`; };
- V.sell2 = () => { const d=D(); const C=["New","Like new","Good","Fair"], CAT=["Lighting","Furniture","Kitchen","Storage","Decor"];
+ V.sell2 = () => { const d=D(); const C=["New","Like new","Good","Fair"], CAT=["Lighting","Furniture","Kitchen","Storage","Decor","Other"];
   return `${top("Describe your item")}<div class="pad"><div class="ai">${I.spark}<div><b>Looks like a table lamp.</b> Type the details below. Buyers search by title and tags.</div></div>
   <div class="field"><label class="flabel" for="stitle">Title</label><input class="inp${d.err.title?" bad":""}" id="stitle" maxlength="60" placeholder="e.g. Table lamp, ribbed shade" value="${esc(d.title)}">${errH(d.err.title)}</div>
-  <div class="field"><span class="flabel">Category</span><div class="chips wrap">${CAT.map(c=>`<button class="chip${d.cat===c?" on":""}" data-cat="${c}">${c}</button>`).join("")}</div>${errH(d.err.cat)}</div>
+  <div class="field"><span class="flabel">Category</span><div class="chips wrap">${CAT.map(c=>`<button class="chip${d.cat===c?" on":""}" data-cat="${c}">${c==="Other"?"+ Other":c}</button>`).join("")}</div>${d.cat==="Other"?`<input class="inp${d.err.cat?" bad":""}" id="scatx" maxlength="30" placeholder="Name the category, e.g. Bedding" aria-label="Category name" value="${esc(d.catOther)}">`:""}${errH(d.err.cat)}</div>
   <div class="field"><span class="flabel">Condition</span><div class="chips wrap">${C.map(c=>`<button class="chip${d.cond===c?" on":""}" data-cond="${c}">${c}</button>`).join("")}</div>${errH(d.err.cond)}</div>
   <div class="field"><label class="flabel" for="sdesc">Description <span class="hint">(optional)</span></label><textarea class="inp" id="sdesc" rows="2" placeholder="Warm light, works great">${esc(d.desc)}</textarea></div>
-  <div class="field"><label class="flabel" for="sdims">Size <span class="hint">(optional)</span></label><div class="row"><input class="inp" id="sdims" placeholder="e.g. 11 in tall" value="${esc(d.dims)}"><button class="chip" data-act="measure" style="flex:none">Measure</button></div></div>
+  <div class="field"><span class="flabel">Size <span class="hint">(optional, numbers only)</span></span><div class="row">${[["sw","Width",d.w],["sd","Depth",d.dp],["sh","Height",d.h]].map(([i,lb,v])=>`<input class="inp${d.err.dims?" bad":""}" id="${i}" inputmode="decimal" placeholder="${lb}" aria-label="${lb}" value="${esc(v)}">`).join("")}<select class="inp unit" id="sunit" aria-label="Unit">${["in","cm","ft"].map(u=>`<option${u===d.unit?" selected":""}>${u}</option>`).join("")}</select></div>${errH(d.err.dims)}<button class="chip" data-act="measure" style="align-self:flex-start">Measure with camera</button></div>
   <div class="field"><label class="flabel" for="stags">Tags <span class="hint">(separate with commas)</span></label><input class="inp" id="stags" placeholder="lamp, decor" value="${esc(d.tags.join(", "))}"></div>
   </div><div class="foot"><button class="btn" data-act="s2next">Next: price</button></div>`; };
  V.sell3 = () => { const d=D(); return `${top("Price")}<div class="pad"><div class="seg">${[["free","Free"],["fixed","Fixed price"],["bid","Bidding"]].map(([k,l])=>`<button class="${d.type===k?"on":""}" data-type="${k}">${l}</button>`).join("")}</div>
@@ -414,11 +418,11 @@ function mount(root){
   <p class="note">${PAYNOTE}</p>`}
   </div><div class="foot"><button class="btn" data-act="s3next">Next: pickup</button></div>`; };
  V.sell4 = () => { const d=D(); return `${top("Pickup")}<div class="pad">
-  <div class="field"><label class="flabel" for="sspot">Pickup spot</label><select class="inp${d.err.spot?" bad":""}" id="sspot"><option value="">Choose a spot</option>${SPOTS.map(x=>`<option${x===d.spot?" selected":""}>${esc(x)}</option>`).join("")}<option${d.spot==="Off campus"?" selected":""}>Off campus</option></select>${errH(d.err.spot)}<span class="hint">Public campus spots only. Blue-light phones reach Emory Police.</span></div>
+  <div class="field"><label class="flabel" for="sspot">Pickup spot</label><select class="inp${d.err.spot?" bad":""}" id="sspot"><option value="">Choose a spot</option>${SPOTS.map(x=>`<option${x===d.spot?" selected":""}>${esc(x)}</option>`).join("")}<option${d.spot==="Off campus"?" selected":""}>Off campus</option></select>${d.spot==="Off campus"?`<input class="inp${d.err.spot?" bad":""}" id="soff" maxlength="80" placeholder="Type a public spot, e.g. Kroger on Ponce, front entrance" aria-label="Off-campus pickup spot" value="${esc(d.offspot)}">`:""}${errH(d.err.spot)}<span class="hint">${d.spot==="Off campus"?"Choose a busy public place. Don't post a home address.":"Campus spots are public. Blue-light phones reach Emory Police."}</span></div>
   </div><div class="foot"><button class="btn" data-act="s4next">Preview</button></div>`; };
  V.sell5 = () => { const d=D(), price=d.type==="free"?"Free":(d.type==="bid"?"Bids from $":"$")+(+d.price);
   return `${top("Preview")}<div class="dimg">${pic("mylamp","Your table lamp")}</div><div class="pad"><div><div class="price" style="font-size:22px">${price}</div><div style="font-size:17px;font-weight:700">${esc(d.title)}</div>${d.type==="fixed"&&d.counter?'<div class="meta" style="color:var(--rustt);font-weight:700">Open to offers</div>':""}</div>
-  <dl class="kv"><dt>Category</dt><dd>${esc(d.cat)}</dd><dt>Condition</dt><dd>${esc(d.cond)}</dd><dt>Size</dt><dd>${esc(d.dims||"Not listed")}</dd><dt>Pickup</dt><dd>${esc(d.spot)}</dd><dt>Tags</dt><dd>${d.tags.length?d.tags.map(t=>"#"+esc(t)).join(" "):"None"}</dd></dl>
+  <dl class="kv"><dt>Category</dt><dd>${esc(d.cat==="Other"?d.catOther.trim():d.cat)}</dd><dt>Condition</dt><dd>${esc(d.cond)}</dd><dt>Size</dt><dd>${esc(d.dims||"Not listed")}</dd><dt>Pickup</dt><dd>${esc(d.spot==="Off campus"?d.offspot.trim()+" (off campus)":d.spot)}</dd><dt>Tags</dt><dd>${d.tags.length?d.tags.map(t=>"#"+esc(t)).join(" "):"None"}</dd></dl>
   ${d.desc?`<p class="note" style="color:var(--ink);font-size:13px">${esc(d.desc)}</p>`:""}</div><div class="foot"><div class="row"><button class="btn out" data-act="edit2">Edit</button><button class="btn" data-act="post">Post listing</button></div></div>`; };
  V.mylist = () => `${top("My listings")}<div class="pad" style="gap:0">${S.mine.length?S.mine.map(l=>`<button class="lrow" data-act="manage" data-id="${l.id}">${mini(l.art)}<div class="g"><b>${esc(l.title)}</b><span class="meta">${l.price===0?"Free":"$"+l.price} · ${l.sold?"Sold":"Active"}</span></div><span class="badge${l.sold?" o":""}">${l.sold?"Sold":"Active"}</span></button>`).join(""):`<div class="empty"><b>No listings yet</b><span>Tap Sell to post your first item.</span></div>`}</div>`;
  V.manage = ({id}) => { const l=findL(id), m=S.mt||(S.mt={price:String(l.price)}); return `${top("Manage listing")}<div class="pad">${itemBox(l,"Posted "+esc(l.posted))}
@@ -438,12 +442,12 @@ function mount(root){
   S.tab=t; S.stack=[{v:{home:"home",search:"search",sell:"sell1",inbox:"inbox",profile:"profile"}[t]}]; render(true); }
  const readF=()=>{ S.ft.min=$("#fmin").value.trim(); S.ft.max=$("#fmax").value.trim(); };
  const readD=()=>{ const d=D(), g=id=>{const e=$("#"+id);return e?e.value:null}; let v;
-  if((v=g("stitle"))!==null)d.title=v; if((v=g("sdims"))!==null)d.dims=v; if((v=g("sdesc"))!==null)d.desc=v; if((v=g("stags"))!==null)d.tags=v.split(",").map(x=>x.trim().replace(/^#/,"").toLowerCase()).filter(Boolean);
+  if((v=g("stitle"))!==null)d.title=v; if((v=g("sw"))!==null)d.w=v.trim(); if((v=g("sd"))!==null)d.dp=v.trim(); if((v=g("sh"))!==null)d.h=v.trim(); if((v=g("sunit"))!==null)d.unit=v; if((v=g("scatx"))!==null)d.catOther=v; if((v=g("soff"))!==null)d.offspot=v; d.dims=[[d.w,"W"],[d.dp,"D"],[d.h,"H"]].filter(x=>x[0]!=="").map(x=>x[0]+" "+d.unit+" "+x[1]).join(" × "); if((v=g("sdesc"))!==null)d.desc=v; if((v=g("stags"))!==null)d.tags=v.split(",").map(x=>x.trim().replace(/^#/,"").toLowerCase()).filter(Boolean);
   if((v=g("sprice"))!==null)d.price=v.trim().replace("$",""); if((v=g("sspot"))!==null)d.spot=v; };
  const readR=()=>{ const e=$("#rtxt"); if(e&&S.rt) S.rt.txt=e.value; };
  const readP=()=>{ const p=S.pt; ["day","time","spot","note"].forEach(k=>{const e=$("#p"+k); if(e) p[k]=e.value;}); };
  function checkT2(){ if(S.active!==2) return; const ok=[...S.saved].map(findL).some(l=>l&&l.tags.includes("minifridge")&&l.pickup==="campus"&&l.price<70); if(ok&&S.followed.has("minifridge")) complete(2,"You saved a campus-pickup mini fridge under $70 and followed #minifridge."); }
- function sendMsg(txt){ const c=cur(); txt=(txt||"").trim(); if(!txt){ S.ce="Type a message or tap a suggestion, then tap Send."; render(); return; }
+ function sendMsg(txt){ const c=cur(); txt=(txt||"").trim(); if(!txt){ S.ce="Type a message or tap a suggestion, edit it if you like, then tap Send."; render(); return; }
   S.ce=null; const th=thread(c.id); th.msgs.push({me:true,t:txt}); th.typing=true; render();
   setTimeout(()=>{ th.typing=false; const n=th.msgs.filter(m=>m.me).length;
    if(!th.msgs.some(m=>m.kind==="prop")){ th.msgs.push({me:false,t:"Hi! I'm around campus all week."}); th.msgs.push({kind:"prop",when:"Thu, May 7 · 4:30 PM",where:SPOTS[0],ok:false}); }
@@ -473,8 +477,8 @@ function mount(root){
   decline(){ S.offer.state="declined"; render(); },
   recounter(){ S.ot={amt:"",note:""}; S.oe=null; go("offersheet",{id:S.offer.id}); },
   buy(id){ if(S.active===3){ wrong("Task 3 asks you to make an offer. Tap Make offer instead of Buy."); return; } const l=findL(id); S.offer={id,amt:l.price,final:l.price,state:"accepted"}; go("offerstatus"); },
-  claim(id){ toast("Claimed. Message the seller to plan pickup."); go("chat",{id}); },
-  message(id){ if(S.active===2){ wrong("Messaging isn't part of Task 2. Save the item with the heart and follow the tag."); return; } S.ce=null; go("chat",{id}); },
+  claim(id){ if(S.active===2){ wrong("Claiming isn't part of Task 2. Tap Save to keep the fridge on your list, then follow #minifridge."); return; } toast("Claimed. Message the seller to plan pickup."); go("chat",{id}); },
+  message(id){ if(S.active===2){ wrong("Messaging isn't part of Task 2. Tap Save on the item and follow the tag."); return; } S.ce=null; go("chat",{id}); },
   newtime(id){ S.pt={day:"Fri, May 8",time:"",spot:SPOTS[0],note:""}; S.pe=null; go("propose",{id}); },
   sendprop(id){ readP(); const p=S.pt, t=p.time.trim().toUpperCase().replace(/\s+/g,""); const m=t.match(/^(\d{1,2})(?::(\d{2}))?(AM|PM)$/);
    let e=null; if(!p.time.trim()) e="Type a time, like 4:30 PM."; else if(!m||+m[1]<1||+m[1]>12||(m[2]&&+m[2]>59)) e="Use a time like 4:30 PM or 11 AM.";
@@ -494,16 +498,16 @@ function mount(root){
    if(S.active===4) complete(4,`You rated Morgan ${r.n} star${r.n>1?"s":""}. Morgan's profile now shows ${s.rating.toFixed(1)} from ${s.count} exchanges.`); else { toast("Rating submitted"); S.stack=[{v:"inbox"}]; S.tab="inbox"; render(true); } },
   snap(){ const d=D(); if(d.photos<3){ d.photos++; d.err.photo=null; } render(); },
   s1next(){ const d=D(); if(!d.photos){ d.err.photo="Take at least one photo so buyers can see the item."; render(); return; } go("sell2"); },
-  measure(){ readD(); D().dims="11 in tall · 10 in shade (estimate)"; toast("Size estimated from your camera"); render(); },
-  s2next(){ readD(); const d=D(); d.err={}; if(d.title.trim().length<3) d.err.title="Add a title of at least 3 characters, like \"Table lamp, ribbed shade\"."; if(!d.cat) d.err.cat="Pick a category."; if(!d.cond) d.err.cond="Pick the condition that fits best.";
-   if(d.err.title||d.err.cat||d.err.cond){ render(); return; } go("sell3"); },
+  measure(){ readD(); const d=D(); d.w="10"; d.dp="10"; d.h="11"; d.unit="in"; d.err.dims=null; d.dims="10 in W × 10 in D × 11 in H"; toast("Size estimated from your camera. Check the numbers."); render(); },
+  s2next(){ readD(); const d=D(); d.err={}; if(d.title.trim().length<3) d.err.title="Add a title of at least 3 characters, like \"Table lamp, ribbed shade\"."; if(!d.cat) d.err.cat="Pick a category."; else if(d.cat==="Other"&&d.catOther.trim().length<2) d.err.cat="Type a name for your category."; const nums=[d.w,d.dp,d.h].filter(x=>x!==""); if(nums.some(x=>isNaN(+x)||+x<=0)) d.err.dims="Use numbers only for size, like 11. Pick the unit on the right."; if(!d.cond) d.err.cond="Pick the condition that fits best.";
+   if(d.err.title||d.err.cat||d.err.cond||d.err.dims){ render(); return; } go("sell3"); },
   togcounter(){ readD(); D().counter=!D().counter; render(); },
   s3next(){ readD(); const d=D(); d.err={}; if(d.type!=="free"){ const p=d.price; if(p===""||isNaN(+p)||+p<=0) d.err.price="Enter a price above $0, or choose Free."; else if(+p>2000) d.err.price="Prices over $2,000 aren't allowed."; }
    if(d.err.price){ render(); return; } go("sell4"); },
-  s4next(){ readD(); const d=D(); d.err={}; if(!d.spot) d.err.spot="Choose where buyers pick it up.";
+  s4next(){ readD(); const d=D(); d.err={}; if(!d.spot) d.err.spot="Choose where buyers pick it up."; else if(d.spot==="Off campus"&&d.offspot.trim().length<3) d.err.spot="Type the off-campus spot where buyers pick it up.";
    if(d.err.spot){ render(); return; } go("sell5"); },
   edit2(){ S.stack=[{v:"sell1"},{v:"sell2"}]; render(true); },
-  post(){ const d=D(); const l={id:S.nextId++,title:d.title.trim(),art:"mylamp",price:d.type==="free"?0:+d.price,cond:d.cond,dims:d.dims,desc:d.desc,tags:d.tags.length?d.tags:["lamp"],pickup:d.spot==="Off campus"?"off":"campus",where:d.spot,seller:"me",counter:d.type==="fixed"&&d.counter,posted:"Just now",sold:false};
+  post(){ const d=D(); const l={id:S.nextId++,title:d.title.trim(),art:"mylamp",price:d.type==="free"?0:+d.price,cond:d.cond,dims:d.dims,desc:d.desc,tags:d.tags.length?d.tags:["lamp"],pickup:d.spot==="Off campus"?"off":"campus",where:d.spot==="Off campus"?d.offspot.trim()+" (off campus)":d.spot,seller:"me",counter:d.type==="fixed"&&d.counter,posted:"Just now",sold:false};
    S.mine.push(l); S.draft=null;
    if(S.active===1) complete(1,`"${l.title}" is live at ${l.price===0?"Free":"$"+l.price}, pickup at ${l.where}. People following #${l.tags[0]} were notified.`);
    else { toast("Your listing is live"); S.tab="profile"; S.stack=[{v:"profile"},{v:"mylist"}]; render(true); } },
@@ -533,7 +537,7 @@ function mount(root){
   const op=t.closest("[data-open]"); if(op){ if(S.active===1){ wrong("Browsing isn't part of Task 1. Finish posting your lamp, or tap Menu."); return; } go("detail",{id:+op.dataset.open}); return; }
   const q=t.closest("[data-quick]"); if(q){ const v=q.dataset.quick; S.tab="search"; S.stack=[{v:"search"}]; if(v==="free"){S.q="";S.filters.free=true;} else S.q=v; render(true); return; }
   const ft=t.closest("[data-ft]"); if(ft){ readF(); const k=ft.dataset.ft; S.ft[k]=!S.ft[k]; render(); return; }
-  const qm=t.closest("[data-qmsg]"); if(qm){ sendMsg(qm.dataset.qmsg); return; }
+  const qm=t.closest("[data-qmsg]"); if(qm){ const box=$("#cmsg"); if(box){ box.value=qm.dataset.qmsg; box.focus(); box.setSelectionRange(box.value.length,box.value.length); } S.ce=null; return; }
   const sr=t.closest("[data-star]"); if(sr){ readR(); S.rt.n=+sr.dataset.star; S.re=null; render(); return; }
   const rt=t.closest("[data-rtag]"); if(rt){ readR(); const k=rt.dataset.rtag; S.rt.tags.has(k)?S.rt.tags.delete(k):S.rt.tags.add(k); render(); return; }
   const cd=t.closest("[data-cond]"); if(cd){ readD(); D().cond=cd.dataset.cond; D().err.cond=null; render(); return; }
@@ -541,7 +545,8 @@ function mount(root){
   const ty=t.closest("[data-type]"); if(ty){ readD(); D().type=ty.dataset.type; D().err.price=null; render(); return; }
   const a=t.closest("[data-act]"); if(!a) return; const act=a.dataset.act; if(act==="closesheet"&&t!==a) return; A[act]&&A[act](+a.dataset.id); };
  const onSubmit = e => { e.preventDefault(); if(e.target.id==="sform"){ S.q=$("#q").value; render(); } if(e.target.id==="cform") sendMsg($("#cmsg").value); };
- let qt; const onInput = e => { const tg=e.target; if(tg.classList&&tg.classList.contains("bad")){ tg.classList.remove("bad"); const f=tg.closest(".field"); const er=f&&f.querySelector(".err"); if(er) er.remove(); const d=S.draft; if(d&&d.err){ if(tg.id==="stitle") d.err.title=null; if(tg.id==="sprice") d.err.price=null; if(tg.id==="sspot") d.err.spot=null; } if(tg.id==="oamt") S.oe=null; if(tg.id==="ptime") S.pe=null; if(tg.id==="pcode") S.ke=null; if(tg.id==="mprice") S.me=null; if(tg.id==="prmax") S.pre=null; if(tg.id==="fmin"||tg.id==="fmax"){ S.fe=null; root.querySelectorAll("#fmin,#fmax").forEach(n=>n.classList.remove("bad")); } }
+ let qt; const onInput = e => { const tg=e.target; if(tg.classList&&tg.classList.contains("bad")){ tg.classList.remove("bad"); const f=tg.closest(".field"); const er=f&&f.querySelector(".err"); if(er) er.remove(); const d=S.draft; if(d&&d.err){ if(tg.id==="stitle") d.err.title=null; if(tg.id==="sprice") d.err.price=null; if(tg.id==="sspot") d.err.spot=null; if(tg.id==="soff"){ d.err.spot=null; const ss=$("#sspot"); if(ss) ss.classList.remove("bad"); } if(tg.id==="scatx") d.err.cat=null; if(["sw","sd","sh"].includes(tg.id)){ d.err.dims=null; root.querySelectorAll("#sw,#sd,#sh").forEach(n=>n.classList.remove("bad")); } } if(tg.id==="oamt") S.oe=null; if(tg.id==="ptime") S.pe=null; if(tg.id==="pcode") S.ke=null; if(tg.id==="mprice") S.me=null; if(tg.id==="prmax") S.pre=null; if(tg.id==="fmin"||tg.id==="fmax"){ S.fe=null; root.querySelectorAll("#fmin,#fmax").forEach(n=>n.classList.remove("bad")); } }
+  if(e.target.id==="sspot"&&e.type==="change"){ readD(); render(); return; }
   if(e.target.id==="sort"){ if(S.sort!==e.target.value){ S.sort=e.target.value; render(); } return; }
   if(e.target.id==="q"){ S.q=e.target.value; clearTimeout(qt); qt=setTimeout(()=>{ const pos=e.target.selectionStart; render(); const n=$("#q"); if(n){ n.focus(); n.setSelectionRange(pos,pos);} },400); }
   if(e.target.id==="rtxt"&&S.rt){ S.rt.txt=e.target.value; const c=$("#rcount"); if(c) c.textContent=e.target.value.length+"/300"; } };
